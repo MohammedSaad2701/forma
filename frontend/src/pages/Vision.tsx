@@ -79,13 +79,17 @@ function PiecePicker({ product, choose }: { product: Product; choose: (id: strin
 }
 
 export default function Vision() {
-  const { products, visionEnabled } = useStore()
+  const { products, visionProvider } = useStore()
+  const visionEnabled = visionProvider === 'cloudflare'
   const { addItem } = useCart()
   const room = useOutletContext<ReturnType<typeof useRoomPreview>>()
   const [params, setParams] = useSearchParams()
   const [reading, setReading] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const camera = useRef<HTMLInputElement>(null)
+  const imported = useRef<HTMLInputElement>(null)
+  const [copied, setCopied] = useState('')
+  const [manualCopy, setManualCopy] = useState(false)
   const product = products.find(p => p.id === (params.get('product') || room.selected)) ?? products[0]
   const id = product?.id
   const select = room.setSelected
@@ -95,6 +99,22 @@ export default function Vision() {
   const busy = reading || Boolean(room.pending)
   const pendingPiece = products.find(item => item.id === room.pending)
   const example = !room.photo && id === 'cloud-sofa'
+  const instructions = [
+    'Edit the first photo of my room. Add the furniture from the second photo, without its background.',
+    product.name + ' · ' + product.description + '.',
+    room.prompt.trim() || 'Choose an open area with space to walk around it.',
+    'Preserve the furniture design, colour and material. Match the perspective, scale, light and shadows.',
+    'Keep the room, camera angle, framing and other furnishings unchanged.',
+  ].join(' ')
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(instructions)
+      setCopied(instructions)
+    } catch {
+      setManualCopy(true)
+    }
+  }
 
   async function upload(element: HTMLInputElement) {
     const file = element.files?.[0]
@@ -102,7 +122,9 @@ export default function Vision() {
     if (!file || busy) return
     setReading(true)
     try {
-      room.replacePhoto(await preparePhoto(file))
+      const image = await preparePhoto(file)
+      if (element === imported.current) room.saveResult(product.id, image)
+      else room.replacePhoto(image)
     } catch (error) {
       room.setError(error instanceof Error ? error.message : 'Choose another photo.')
     } finally {
@@ -151,9 +173,9 @@ export default function Vision() {
           </div>
           <div className="border-y border-charcoal/15 py-6 space-y-4">
             <h2 className="font-serif text-2xl">Your room</h2>
-            {!visionEnabled && (
+            {!visionEnabled && !room.photo && (
               <div className="rounded-xl bg-cream p-4 text-sm leading-relaxed">
-                Live previews are off. You can view a photo locally or explore the sample room.
+                Manual mode · Add a room photo to prepare a prompt for your image editor, then import its result to compare.
                 {!example && <button className="block underline underline-offset-4 mt-2" disabled={busy}
                   onClick={() => { room.replacePhoto(''); setParams({ product: 'cloud-sofa' }) }}>Try the Cloud Sofa example</button>}
               </div>
@@ -176,13 +198,35 @@ export default function Vision() {
                 <p className="text-xs text-charcoal/70">JPEG, PNG or WebP · Up to 15 MB</p>
               </>
             )}
+            {room.photo && (
+              <label className="block text-sm font-medium">
+                Placement prompt <span className="font-normal text-charcoal/60">(optional)</span>
+                <textarea className="mt-2 block w-full rounded-xl border border-charcoal/20 bg-white p-3 font-normal focus:outline-terracotta"
+                  rows={3} maxLength={400} disabled={busy} value={room.prompt}
+                  onChange={event => room.setPrompt(event.target.value)}
+                  placeholder="Place it against the left wall, facing the window. Leave the doorway clear." />
+              </label>
+            )}
             {visionEnabled && room.photo && (
               <>
-                <p className="text-xs leading-relaxed text-charcoal/75">Generating sends this photo to OpenAI. Forma keeps the result on its server for about 15 minutes. Use a room photo without people or personal details.</p>
+                <p className="text-xs leading-relaxed text-charcoal/75">Generating sends the photo and prompt to Cloudflare Workers AI. Forma keeps the result on its server for about 15 minutes. Avoid people and personal details.</p>
                 <button disabled={busy} onClick={() => room.generate(product.id)} className={primary}>
                   <Sparkles className="size-4" /> {room.pending ? 'Generating…' : result ? 'Generate again' : 'Generate preview'}
                 </button>
               </>
+            )}
+            {room.photo && (!visionEnabled || room.error) && (
+              <div className="space-y-3 rounded-xl bg-cream p-4 text-sm">
+                <h3 className="font-medium">Use your own image editor</h3>
+                <p>Attach your room photo first, then the furniture photo. Paste the prompt and bring the edited photo back here.</p>
+                <a className="block underline underline-offset-4" href={product.image} download>Download furniture photo</a>
+                <button className={primary} onClick={copyPrompt}>{copied === instructions ? 'Prompt copied' : 'Copy prompt'}</button>
+                {manualCopy && <textarea aria-label="Copy these instructions" className="w-full rounded-xl bg-white p-3" readOnly
+                  rows={5} value={instructions} onFocus={event => event.target.select()} />}
+                <input type="file" hidden ref={imported} accept="image/jpeg,image/png,image/webp" onChange={e => upload(e.currentTarget)} />
+                <button className={secondary} disabled={busy} onClick={() => imported.current?.click()}>Import edited photo</button>
+                <p className="text-xs">Forma keeps both photos in this tab during manual comparison.</p>
+              </div>
             )}
             {room.error && <p role="alert" className="text-sm text-red-800">{room.error}</p>}
           </div>

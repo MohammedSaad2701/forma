@@ -8,7 +8,7 @@ import { RoomComparison } from "@/components/room-comparison"
 import { useStore } from "@/lib/store"
 
 export default function Home() {
-  const { visionEnabled } = useStore()
+  const { visionProvider } = useStore()
   return (
     <>
       <section className="relative isolate flex min-h-dvh items-end bg-charcoal text-cream">
@@ -37,7 +37,7 @@ export default function Home() {
             <h2 className="font-serif text-4xl lg:text-6xl mt-5">Your space, <em>reimagined.</em></h2>
             <p className="my-6 leading-relaxed text-charcoal/75">
               Slide to see the Cloud Sofa in this sample room.
-              {visionEnabled && " Try your favourite piece in a photo of your own space."}
+              {visionProvider === "cloudflare" && " Try your favourite piece in a photo of your own space."}
             </p>
             <Link to="/vision" className="inline-flex items-center gap-3 rounded-full bg-charcoal text-cream px-6 py-3 text-sm">
               Try Forma Vision <ArrowDown className="size-4 -rotate-90" />

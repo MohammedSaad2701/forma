@@ -24,6 +24,12 @@ to `https://forma-theta-weld.vercel.app` unless `APP_ORIGIN` overrides it.
 
 Open /vision for the Cloud Sofa example or /vision?product=vela-sofa for
 a specific product. Camera links on catalogue cards preselect the item.
-The live workflow requires the updated API. Follow the local API proxy
-instructions above and configure only the backend with an OpenAI key.
-With no key, images stay in the browser and the slider uses the example.
+For automatic placement, configure the
+Cloudflare Workers AI credentials on the backend as described in backend/README.md
+and use the local API proxy settings above. Enter placement instructions after
+adding the room photo. A blank prompt lets the model choose a position.
+
+Without credentials, choose a room and product, download the furniture image
+and copy the prompt. In an image editor of your choice, attach the room first,
+then the furniture, and paste the prompt. Import the result in the same tab to
+compare. Forma does not send manual-mode photos to a provider.

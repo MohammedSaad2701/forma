@@ -67,7 +67,7 @@ export function createApp(db, visionOptions) {
       await db.accounts.insertOne(req.account)
     }
     const products = await catalog(db)
-    res.json({ products, visionEnabled, ...await snapshot(req.account, products) })
+    res.json({ products, visionEnabled, visionProvider: visionEnabled ? 'cloudflare' : null, ...await snapshot(req.account, products) })
   })
 
   const limit = rateLimit({ windowMs: 600000, limit: 20, skipSuccessfulRequests: true,

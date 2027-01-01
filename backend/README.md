@@ -52,17 +52,26 @@ in `colors`. The storefront uses that swatch for filtering and sorting.
 
 ## Forma Vision
 
-With no API key, the storefront offers a fixed Cloud Sofa example and local
-photo viewing. To enable generation, set `OPENAI_API_KEY` in the backend
-environment (Render Environment or local backend/.env) and restart the API.
-Use a billed OpenAI project with image access. Keep the key out of Vite and Git.
-`OPENAI_IMAGE_MODEL` defaults to `gpt-image-2`. The backend sends the room
-and catalogue reference to the [OpenAI Images edit endpoint](https://developers.openai.com/api/docs/guides/image-generation/).
+Without credentials the storefront offers a Cloud Sofa example and manual
+comparison. For automatic previews, use a Cloudflare Workers Free account.
+Follow the [Workers AI token guide](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+to copy the account ID and create a Workers AI API token scoped to that
+account with Workers AI Read and Edit. Set these in the backend environment
+(Render Environment or local backend/.env), then restart the API.
+
+- `CLOUDFLARE_ACCOUNT_ID` is the 32-character account ID.
+- `CLOUDFLARE_API_TOKEN` is the secret token. Keep it out of Vite and Git.
+
+The backend uses [FLUX.2 Klein 4B](https://developers.cloudflare.com/changelog/post/2026-01-15-flux-2-klein-4b-workers-ai/).
+It sends the room as input_image_0 and the chosen product as input_image_1
+with a placement prompt. Each reference fits within 508 × 508 pixels.
+The output follows the room aspect ratio at up to 1024 × 1024 total pixels.
 When deployed separately, set APP_ORIGIN to the storefront origin that hosts
 the product images. The local monorepo uses frontend/public directly.
 
 The client downsizes a photo before sending it when the shopper selects
-Generate preview. POST /api/vision accepts a productId and JPEG data URL.
+Generate preview. POST /api/vision accepts productId, photo (a JPEG data URL)
+and an optional prompt of up to 400 characters.
 The server decodes and re-encodes the photo in memory, starts an asynchronous
 edit and returns a job ID. The original upload is never written to MongoDB.
 GET /api/vision/:id only returns results to the originating session. MongoDB
@@ -70,6 +79,9 @@ expires jobs including the result after 15 minutes, with asynchronous TTL
 cleanup. Provider data handling is separate. Reloading clears the tab's
 comparison history. A server restart can interrupt generation.
 
-Default limits are five preview requests per account (including a guest
-account) and 50 per server process per hour. Limits are in memory and reset
-on restart. Review these limits and API spending before public rollout.
+Forma allows five requests per account and 50 per server process each hour.
+Those limits reset on restart. MongoDB also limits the whole store to 80
+generation attempts per UTC day, counting failed provider calls. The counter
+contains no photos or prompts. Cloudflare's [free allocation](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+is shared across the account. Other usage can exhaust it sooner, and the
+Workers Paid plan can bill overages. Stay on Workers Free to avoid overages.

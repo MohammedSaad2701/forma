@@ -189,7 +189,8 @@ test('sample catalog has usable filters and matching storefront assets', async (
 test('Vision validates uploads, sends two references and isolates expiring previews', async t => {
   const { readFileSync } = await import('node:fs')
   const db = await openDatabase('mongodb://127.0.0.1:27017/forma_test_' + randomUUID())
-  const server = createApp(db, { key: 'mock-key' }).listen(0, '127.0.0.1')
+  const accountId = 'a'.repeat(32)
+  const server = createApp(db, { accountId, token: 'mock-token' }).listen(0, '127.0.0.1')
   t.after(async () => {
     server.close()
     await db.db.dropDatabase()
@@ -200,15 +201,15 @@ test('Vision validates uploads, sends two references and isolates expiring previ
   const send = globalThis.fetch
   const fixture = readFileSync(new URL('../frontend/public/images/hero-living-room.jpg', import.meta.url))
   const photo = 'data:image/jpeg;base64,' + fixture.toString('base64')
-  const payload = { productId: 'vela-sofa', photo }
+  const payload = { productId: 'vela-sofa', photo, prompt: 'Along the left wall' }
   let providerRequest
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     providerRequest = { url, ...options }
-    return Response.json({ data: [{ b64_json: fixture.toString('base64') }] })
+    return Response.json({ success: true, result: { image: fixture.toString('base64') } })
   })
   const session = async () => {
     const response = await send(base + 'store')
-    assert.equal((await response.json()).visionEnabled, true)
+    assert.equal((await response.json()).visionProvider, 'cloudflare')
     return response.headers.get('set-cookie').split(';')[0]
   }
   const cookie = await session()
@@ -218,6 +219,7 @@ test('Vision validates uploads, sends two references and isolates expiring previ
   assert.equal((await post(payload, '')).status, 401)
   assert.equal((await post({ ...payload, photo: 'data:image/jpeg;base64,invalid' })).status, 400)
   assert.equal((await post({ ...payload, productId: 'unknown' })).status, 400)
+  assert.equal((await post({ ...payload, prompt: 'a'.repeat(401) })).status, 400)
   assert.equal(providerRequest, undefined)
   const response = await post(payload)
   assert.equal(response.status, 202)
@@ -232,14 +234,26 @@ test('Vision validates uploads, sends two references and isolates expiring previ
   }
   assert.equal(result.status, 'ready')
   assert.match(result.image, /^data:image\/jpeg;base64,/)
-  assert.equal(providerRequest.url, 'https://api.openai.com/v1/images/edits')
-  assert.equal(providerRequest.headers.Authorization, 'Bearer mock-key')
+  assert.equal(providerRequest.url, `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`)
+  assert.equal(providerRequest.headers.Authorization, 'Bearer mock-token')
   assert.match(providerRequest.body.get('prompt'), /Vela Curve Sofa/)
-  assert.deepEqual(providerRequest.body.getAll('image[]').map(file => file.name), ['room.jpg', 'product.jpg'])
+  assert.match(providerRequest.body.get('prompt'), /Along the left wall/)
+  const form = providerRequest.body
+  assert.ok(Number(form.get('width')) * Number(form.get('height')) <= 1024 ** 2)
+  const { default: sharp } = await import('sharp')
+  for (const [index, name] of ['room.jpg', 'product.jpg'].entries()) {
+    const file = form.get('input_image_' + index)
+    assert.equal(file.name, name)
+    const { width, height } = await sharp(Buffer.from(await file.arrayBuffer())).metadata()
+    assert.ok(Math.max(width, height) < 512)
+  }
   const jobs = db.db.collection('vision')
   const job = await jobs.findOne({ _id: id })
   assert.equal(job.photo, undefined)
+  assert.equal(job.prompt, undefined)
   assert.ok(job.expires > new Date())
   await jobs.updateOne({ _id: id }, { $set: { expires: new Date(0) } })
   assert.equal((await get()).status, 404)
+  await jobs.updateOne({ count: 1 }, { $set: { count: 80 } })
+  assert.equal((await post(payload)).status, 429)
 })
