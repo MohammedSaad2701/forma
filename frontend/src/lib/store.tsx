@@ -9,7 +9,9 @@ interface Snapshot {
 
 type Store = Snapshot & { products: Product[] }
 type Action = 'add' | 'quantity' | 'toggle' | 'unfavorite'
+type Edit = { action: Action; id: string; quantity?: number }
 type Context = Store & {
+  savingCart: boolean
   change: (action: Action, id: string, quantity?: number) => void
   authenticate: (mode: 'login' | 'signup', email: string, password: string) => Promise<void>
 }
@@ -41,10 +43,29 @@ export async function api<T>(path: string, body?: object): Promise<T> {
 
 const StoreContext = createContext<Context | null>(null)
 
+// Replay outstanding clicks over the latest confirmed snapshot.
+function preview(store: Store, { action, id, quantity }: Edit): Store {
+  const product = store.products.find(item => item.id === id)
+  if (!product) return store
+  if (action === 'toggle' || action === 'unfavorite') {
+    const favorites = store.favorites.filter(item => item.id !== id)
+    if (action === 'toggle' && favorites.length === store.favorites.length) favorites.push(product)
+    return { ...store, favorites }
+  }
+  const items = [...store.items]
+  const index = items.findIndex(item => item.id === id)
+  const count = action === 'add' ? Math.min(999, (items[index]?.quantity ?? 0) + 1) : quantity
+  if (count) items[index < 0 ? items.length : index] = { ...product, quantity: count }
+  else if (index >= 0) items.splice(index, 1)
+  return { ...store, items }
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<Store>()
   const [error, setError] = useState('')
   const pending = useRef(Promise.resolve())
+  const queue = useRef<Edit[]>([])
+  const [edits, setEdits] = useState<Edit[]>([])
 
   useEffect(() => {
     api<Store>('store').then(setStore).catch(err => setError(err.message))
@@ -59,14 +80,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   function apply(snapshot: Snapshot) {
     setStore(current => current && { ...current, ...snapshot })
-    setError('')
   }
 
-  // Keep clicks in order and finish guest changes before merging into an account.
+  async function saveChanges() {
+    while (queue.current.length) {
+      try {
+        apply(await api<Snapshot>('selection', queue.current[0]))
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not save changes.')
+      } finally {
+        queue.current.shift()
+        setEdits([...queue.current])
+      }
+    }
+  }
+
   function change(action: Action, id: string, quantity?: number) {
-    pending.current = pending.current.then(async () => {
-      apply(await api<Snapshot>('selection', { action, id, quantity }))
-    }).catch(err => setError(err.message))
+    const changes = queue.current
+    const last = changes.at(-1)
+    // Only the final quantity matters for consecutive unsent edits.
+    if (changes.length > 1 && action === 'quantity' && last?.action === action && last.id === id) {
+      changes.pop()
+    }
+    changes.push({ action, id, quantity })
+    setEdits([...changes])
+    if (changes.length === 1) {
+      setError('')
+      pending.current = saveChanges()
+    }
   }
 
   async function authenticate(mode: 'login' | 'signup', email: string, password: string) {
@@ -74,8 +115,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     apply(await api<Snapshot>(mode, { email, password }))
   }
 
+  const visible = edits.reduce(preview, store)
+  const savingCart = edits.some(edit => edit.action === 'add' || edit.action === 'quantity')
   return (
-    <StoreContext.Provider value={{ ...store, change, authenticate }}>
+    <StoreContext.Provider value={{ ...visible, savingCart, change, authenticate }}>
       {children}
       {error && <div role="alert" className="fixed bottom-5 left-5 z-[100] bg-charcoal text-white rounded-xl p-4">
         {error} <button className="underline" onClick={() => location.reload()}>Reload</button>

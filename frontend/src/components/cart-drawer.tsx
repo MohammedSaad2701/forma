@@ -11,11 +11,11 @@ export function CartDrawer() {
   const { items, removeItem, updateQuantity, total, isOpen, setIsOpen } = useCart()
   const [isProcessing, setIsProcessing] = useState(false)
 
-  const { user } = useStore()
+  const { user, savingCart } = useStore()
   const navigate = useNavigate()
 
   const handleCheckout = async () => {
-    if (!items.length) return
+    if (!items.length || savingCart || isProcessing) return
     if (!user) {
       setIsOpen(false)
       navigate("/auth/login")
@@ -62,7 +62,7 @@ export function CartDrawer() {
       {/* Overlay */}
       <div
         className={cn(
-          "fixed inset-0 bg-charcoal/60 backdrop-blur-sm z-50 transition-all duration-500",
+          "fixed inset-0 bg-charcoal/60 backdrop-blur-sm z-50 transition-[opacity,visibility] duration-200 motion-reduce:transition-none",
           isOpen ? "opacity-100 visible" : "opacity-0 invisible"
         )}
         onClick={() => setIsOpen(false)}
@@ -71,7 +71,7 @@ export function CartDrawer() {
       {/* Drawer */}
       <div
         className={cn(
-          "fixed top-0 right-0 bottom-0 w-full max-w-md bg-cream z-50 shadow-2xl transition-transform duration-500 ease-out flex flex-col",
+          "fixed top-0 right-0 bottom-0 w-full max-w-md bg-cream z-50 shadow-2xl transition-transform duration-200 motion-reduce:transition-none ease-out flex flex-col",
           isOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
@@ -159,6 +159,7 @@ export function CartDrawer() {
                         <span className="text-sm w-6 text-center font-medium">{item.quantity}</span>
                         <button
                           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-background transition-colors"
+                          disabled={item.quantity >= 999}
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         >
                           <Plus className="h-3 w-3" />
@@ -186,12 +187,12 @@ export function CartDrawer() {
             <button 
               className="w-full bg-charcoal text-cream py-4 rounded-full font-medium flex items-center justify-center gap-2 hover:bg-charcoal/90 disabled:opacity-50 transition-colors group"
               onClick={handleCheckout}
-              disabled={isProcessing}
+              disabled={isProcessing || savingCart}
             >
-              {isProcessing ? (
+              {isProcessing || savingCart ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Processing...
+                  {isProcessing ? "Processing..." : "Saving cart…"}
                 </>
               ) : (
                 <>
