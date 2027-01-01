@@ -1,4 +1,8 @@
-<svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-  <rect width="180" height="180" rx="37" fill="#000" />
-  <text x="50%" y="55%" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="100" font-weight="700" dominant-baseline="middle">F</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-284 -811 1028 1028">
+  <style>
+    path { fill: #27231f }
+    @media (prefers-color-scheme: dark) { path { fill: #f6f2e8 } }
+  </style>
+  <!-- Playfair Display Italic, weight 400 -->
+  <path transform="scale(1 -1)" d="M67 494 73 514H368L362 494ZM389 767Q370 767 356.0 759.0Q342 751 331 741Q313 724 299.5 689.5Q286 655 274.5 610.0Q263 565 250 515L65 -174Q41 -175 18.0 -178.0Q-5 -181 -25 -188L163 515Q184 595 207.5 647.0Q231 699 265 732Q288 755 321.5 768.5Q355 782 390 782Q436 782 460.5 761.5Q485 741 485 711Q485 694 476.0 678.0Q467 662 452.0 652.0Q437 642 418 642Q399 642 388.0 651.0Q377 660 378 676Q378 701 394.0 718.5Q410 736 435 743Q435 752 422.0 759.5Q409 767 389 767Z"/>
 </svg>
