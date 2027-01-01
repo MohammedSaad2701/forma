@@ -12,7 +12,7 @@ import { collections } from "@/lib/products-data"
 
 const navLinks = Object.entries(collections).map(([id, label]) => ({
   href: `/shop/${id}`,
-  label: id === "new" ? "New" : label,
+  label: id === "new" ? "New" : id === "all" ? "All" : label,
   highlight: id === "sale",
 }))
 
@@ -70,7 +70,7 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

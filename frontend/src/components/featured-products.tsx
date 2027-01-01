@@ -80,7 +80,7 @@ export function FeaturedProducts() {
         {/* View All Button */}
         <div className="mt-16 text-center">
           <Link 
-            to="/shop/sofas"
+            to="/shop/all"
             className="group inline-flex items-center gap-3 px-8 py-4 rounded-full border border-charcoal/20 text-charcoal font-medium hover:bg-charcoal hover:text-cream hover:border-charcoal transition-all duration-300"
           >
             View All Pieces

@@ -22,9 +22,22 @@ export async function openDatabase(uri = process.env.MONGODB_URI || defaultUri, 
     await orders.createIndex({ payment: 1 }, { unique: true, sparse: true })
     if (seed) {
       const catalog = JSON.parse(readFileSync(new URL('./products.json', import.meta.url), 'utf8'))
-      await products.bulkWrite(catalog.map((product, position) => ({
+      const inserts = catalog.map((product, position) => ({
         updateOne: { filter: { _id: product.id }, update: { $setOnInsert: { ...product, position } }, upsert: true },
-      })))
+      }))
+      // Correct only the three original sample palettes that didn't match their photos.
+      const previousFinishes = new Map([
+        ['3-seater-sofa', ['Grey', 'Cream']],
+        ['chaise-lounge', ['Sand', 'Sage']],
+        ['ottoman', ['Navy', 'Terracotta']],
+      ])
+      const corrections = catalog.filter(p => previousFinishes.has(p.id)).map(({ id, image, colors }) => ({
+        updateOne: {
+          filter: { _id: id, image, $expr: { $eq: ['$colors.name', previousFinishes.get(id)] } },
+          update: { $set: { colors } },
+        },
+      }))
+      await products.bulkWrite([...inserts, ...corrections])
     }
     return { client, db, accounts, products, subscribers, orders }
   } catch (error) {

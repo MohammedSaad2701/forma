@@ -17,12 +17,14 @@ export interface Product {
   badge?: ProductBadge
   category: string
   subcategory: string
+  // The first finish is the one pictured on the product card.
   colors: ColorOption[]
   sizes?: string[]
   features: string[]
 }
 
 export const collections = {
+  all: "All Pieces",
   new: "New Arrivals",
   sofas: "Sofas",
   tables: "Tables",

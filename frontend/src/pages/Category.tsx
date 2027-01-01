@@ -2,12 +2,17 @@ import { useStore } from "@/lib/store"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { ChevronDown, ChevronUp, Plus, Check, SlidersHorizontal, X, ArrowLeft, Heart } from "lucide-react"
-import { collections, type Collection, type Product } from "@/lib/products-data"
+import { collections, type Collection, type ColorOption, type Product } from "@/lib/products-data"
 import { useCart } from "@/lib/cart-context"
 import { useFavorites } from "@/lib/favorites-context"
 import { cn } from "@/lib/utils"
 
-function ProductCard({ product }: { product: Product }) {
+function Swatch({ color }: { color: ColorOption }) {
+  return <span aria-hidden="true" className="size-3.5 shrink-0 rounded-full ring-1 ring-inset ring-black/10"
+    style={{ backgroundColor: color.hex }} />
+}
+
+function ProductCard({ product, eager }: { product: Product; eager: boolean }) {
   const { addItem } = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
   const [isAdded, setIsAdded] = useState(false)
@@ -50,6 +55,7 @@ function ProductCard({ product }: { product: Product }) {
         <img
           src={product.image}
           alt={product.name}
+          loading={eager ? "eager" : "lazy"}
           className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         
@@ -103,6 +109,11 @@ function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="text-sm text-charcoal/60 mt-0.5">{product.description}</p>
+        {product.colors[0] && (
+          <p className="flex items-center gap-2 text-xs text-charcoal/80 mt-2">
+            <Swatch color={product.colors[0]} />{product.colors[0].name}
+          </p>
+        )}
         
         <p className="text-xs text-charcoal/65 mt-1.5">{product.features.join(" · ")}</p>
 
@@ -206,12 +217,21 @@ function priceBand(price: number) {
   return priceBands[price < 10000 ? 0 : price < 20000 ? 1 : price < 40000 ? 2 : 3]
 }
 
+// Relative luminance of a six-digit sRGB swatch.
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map(start => {
+    const c = parseInt(hex.slice(start, start + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
 function attributes(product: Product) {
   return {
     Category: [product.subcategory],
     Material: [product.material],
     Price: [priceBand(product.price)],
-    Color: product.colors.map(color => color.name),
+    Color: product.colors.slice(0, 1).map(color => color.name),
     Features: product.features,
     Highlights: product.badge ? [product.badge === "Sale" ? "On sale" : product.badge] : [],
   }
@@ -219,7 +239,7 @@ function attributes(product: Product) {
 
 type Group = keyof ReturnType<typeof attributes>
 type Filters = Partial<Record<Group, string[]>>
-const groups: Group[] = ["Category", "Material", "Price", "Color", "Features", "Highlights"]
+const groups: Group[] = ["Color", "Price", "Category", "Material", "Features", "Highlights"]
 
 export default function CategoryPage({ category }: { category: Collection }) {
   const { products } = useStore()
@@ -228,6 +248,7 @@ export default function CategoryPage({ category }: { category: Collection }) {
   const [showMobileFilters, setShowMobileFilters] = useState(false)
   const displayLabel = collections[category]
   const entries = products.filter(product => {
+    if (category === "all") return true
     if (category === "new") return product.badge === "New"
     if (category === "sale") return (product.originalPrice ?? 0) > product.price
     return product.category === category
@@ -241,6 +262,19 @@ export default function CategoryPage({ category }: { category: Collection }) {
   }
 
   const filteredProducts = entries.filter(entry => matches(entry.values)).map(entry => entry.product)
+  const colors = new Map<string, ColorOption>()
+  for (const { product } of entries) {
+    const color = product.colors[0]
+    if (color) colors.set(color.name, color)
+  }
+  const shades = [...colors.values()].sort((a, b) =>
+    luminance(b.hex) - luminance(a.hex) || a.name.localeCompare(b.name)
+  ).map(color => color.name)
+  if (sortBy === "light" || sortBy === "dark") {
+    const order = sortBy === "light" ? shades : [...shades].reverse()
+    const rank = (product: Product) => product.colors[0] ? order.indexOf(product.colors[0].name) : order.length
+    filteredProducts.sort((a, b) => rank(a) - rank(b))
+  }
   if (sortBy === "price-low") filteredProducts.sort((a, b) => a.price - b.price)
   if (sortBy === "price-high") filteredProducts.sort((a, b) => b.price - a.price)
   if (sortBy === "newest") filteredProducts.sort((a, b) => Number(b.badge === "New") - Number(a.badge === "New"))
@@ -255,25 +289,29 @@ export default function CategoryPage({ category }: { category: Collection }) {
 
   const clearFilters = () => setFilters({})
   const activeFilterCount = Object.values(filters).flat().length
-  const colors = new Map(entries.flatMap(({ product }) => product.colors.map(c => [c.name, c.hex] as const)))
   const sidebar = groups.map(group => {
     const available = new Set(entries.flatMap(entry => entry.values[group]))
-    const options = group === "Price" ? priceBands.filter(band => available.has(band)) : [...available].sort()
+    const options = group === "Color" ? shades :
+      group === "Price" ? priceBands.filter(band => available.has(band)) : [...available].sort()
     if (!options.length || (group === "Highlights" && (category === "new" || category === "sale"))) return null
     const eligible = entries.filter(entry => matches(entry.values, group))
     return (
       <FilterSection key={group} title={group}>
-        <div className={group === "Color" ? "flex flex-wrap gap-3" : "space-y-3"}>
+        <div className={group === "Color" ? "grid grid-cols-2 gap-2" : "space-y-3"}>
           {options.map(value => {
             const count = eligible.filter(entry => entry.values[group].includes(value)).length
             const checked = filters[group]?.includes(value) ?? false
             const onChange = () => toggle(group, value)
-            if (group === "Color") return (
+            const color = group === "Color" && colors.get(value)
+            if (color) return (
               <button key={value} onClick={onChange} aria-label={value} aria-pressed={checked}
                 disabled={!checked && !count} title={`${value} (${count})`}
-                className={cn("size-8 rounded-full ring-1 ring-charcoal/20 disabled:opacity-20",
-                  checked && "ring-2 ring-charcoal ring-offset-2")}
-                style={{ backgroundColor: colors.get(value) }} />
+                className={cn("flex items-center gap-1.5 rounded-full border px-2 py-2 text-xs disabled:opacity-35",
+                  checked ? "bg-charcoal text-cream border-charcoal" : "border-charcoal/15 enabled:hover:border-charcoal/50")}>
+                <Swatch color={color} />
+                <span className="truncate">{value}</span>
+                <span className="ml-auto opacity-70">{count}</span>
+              </button>
             )
             return <Checkbox key={value} label={value} checked={checked} count={count} onChange={onChange} />
           })}
@@ -304,7 +342,7 @@ export default function CategoryPage({ category }: { category: Collection }) {
           </div>
 
           {/* Sort & Mobile Filter Toggle */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Mobile Filter Button */}
             <button
               onClick={() => setShowMobileFilters(true)}
@@ -328,6 +366,8 @@ export default function CategoryPage({ category }: { category: Collection }) {
             >
               <option value="featured">Featured</option>
               <option value="newest">Newest</option>
+              <option value="light">Color: Light to Dark</option>
+              <option value="dark">Color: Dark to Light</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
             </select>
@@ -385,9 +425,9 @@ export default function CategoryPage({ category }: { category: Collection }) {
                   <div
                     key={product.id}
                     className="animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
-                    style={{ animationDelay: `${index * 50}ms` }}
+                    style={{ animationDelay: `${Math.min(index, 3) * 40}ms` }}
                   >
-                    <ProductCard product={product} />
+                    <ProductCard product={product} eager={index < 8} />
                   </div>
                 ))}
               </div>

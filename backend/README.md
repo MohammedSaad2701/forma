@@ -13,8 +13,9 @@ copy .env.example to .env and change MONGODB_URI, using your connection string. 
 `forma_store` on that server.
 Keep credentials in backend/.env only.
 
-At startup, missing products are inserted from products.json. Existing records
-are preserved. Archive products with `archived: true` to keep them hidden. The accounts
+At startup, missing products are inserted from products.json. The Dawson, Meridian
+and Mori samples also get corrected photo colours if their original image and
+finish names still match. Archive products with `archived: true` to keep them hidden. The accounts
 collection holds password hashes, session digests, cart quantities and favorites.
 Guest documents expire automatically. The orders and subscribers collections
 hold order history and newsletter subscriptions. Tests create and remove
@@ -42,8 +43,9 @@ the payment provider before fulfillment. No automatic fulfillment is configured.
 
 ## Sample catalog
 
-Run `npm run seed` from backend to refresh the 32 sample products in MongoDB.
+Run `npm run seed` from backend to refresh the 64 sample products in MongoDB.
 This replaces records matching sample IDs, including prices, and archives the
 four retired accessory samples. Other IDs, accounts, and past orders are preserved.
 Prices are in rupees. Each product has a display subcategory, material, colors,
-size, and an array of filterable features. Promotional badges are separate.
+size, and an array of filterable features. Put the photographed finish first
+in `colors`. The storefront uses that swatch for filtering and sorting.

@@ -138,15 +138,42 @@ test('MongoDB reconnect and checkout with a simulated payment provider', async t
   assert.equal((await request('store')).items[0].quantity, 1)
 })
 
+test('startup fixes legacy photo colours without overwriting custom products or prices', async t => {
+  const uri = 'mongodb://127.0.0.1:27017/forma_test_' + randomUUID()
+  const db = await openDatabase(uri, { seed: false })
+  t.after(async () => {
+    await db.db.dropDatabase()
+    await db.client.close()
+  })
+  await db.products.insertMany([
+    { _id: 'ottoman', image: '/images/ottoman.jpg', price: 7200, colors: [{ name: 'Navy' }, { name: 'Terracotta' }] },
+    { _id: 'chaise-lounge', image: '/images/chaise-lounge.jpg', colors: [{ name: 'Teal' }] },
+    { _id: '3-seater-sofa', image: '/custom.jpg', colors: [{ name: 'Grey' }, { name: 'Cream' }] },
+  ])
+  const seeded = await openDatabase(uri)
+  await seeded.client.close()
+  const ottoman = await db.products.findOne({ _id: 'ottoman' })
+  assert.equal(ottoman.colors[0].name, 'Terracotta')
+  assert.equal(ottoman.price, 7200)
+  assert.equal((await db.products.findOne({ _id: 'chaise-lounge' })).colors[0].name, 'Teal')
+  assert.equal((await db.products.findOne({ _id: '3-seater-sofa' })).colors[0].name, 'Grey')
+})
+
 test('sample catalog has usable filters and matching storefront assets', async () => {
   const { readFileSync, existsSync } = await import('node:fs')
   const samples = JSON.parse(readFileSync(new URL('./products.json', import.meta.url), 'utf8'))
   const categories = ['sofas', 'chairs', 'tables', 'beds', 'storage', 'outdoor']
   assert.equal(new Set(samples.map(p => p.id)).size, samples.length)
+  assert.equal(new Set(samples.map(p => p.image)).size, samples.length)
+  const swatches = new Map()
   for (const item of samples) {
     assert.ok(categories.includes(item.category), item.id)
     assert.ok(item.features.length && item.colors.length && item.sizes.length, item.id)
     assert.ok(item.colors.every(c => c.name && /^#[a-f0-9]{6}$/i.test(c.hex)), item.id)
+    for (const color of item.colors) {
+      if (swatches.has(color.name)) assert.equal(swatches.get(color.name), color.hex, item.id)
+      swatches.set(color.name, color.hex)
+    }
     assert.ok(existsSync(new URL('../frontend/public' + item.image, import.meta.url)), item.image)
     assert.ok(item.price > 0)
     assert.equal(item.badge === 'Sale', item.originalPrice > item.price)

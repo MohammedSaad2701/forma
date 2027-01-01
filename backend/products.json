@@ -64,6 +64,10 @@
     "price": 34990,
     "colors": [
       {
+        "name": "Sand",
+        "hex": "#CDBBA5"
+      },
+      {
         "name": "Grey",
         "hex": "#898A89"
       },
@@ -148,6 +152,10 @@
     "material": "Velvet",
     "price": 24990,
     "colors": [
+      {
+        "name": "Olive",
+        "hex": "#71764D"
+      },
       {
         "name": "Sand",
         "hex": "#CDBBA5"
@@ -457,12 +465,12 @@
     "price": 8990,
     "colors": [
       {
-        "name": "Navy",
-        "hex": "#314564"
-      },
-      {
         "name": "Terracotta",
         "hex": "#AF5437"
+      },
+      {
+        "name": "Navy",
+        "hex": "#314564"
       }
     ],
     "sizes": [
@@ -903,5 +911,769 @@
     "description": "Steel · 2 seats · 60 cm table",
     "image": "/images/piazza-bistro.jpg",
     "badge": "Bestseller"
+  },
+  {
+    "id": "vela-sofa",
+    "name": "Vela Curve Sofa",
+    "category": "sofas",
+    "subcategory": "Three-seaters",
+    "material": "Velvet",
+    "price": 48990,
+    "colors": [
+      {
+        "name": "Navy",
+        "hex": "#314564"
+      }
+    ],
+    "sizes": [
+      "3 seats · 224 cm"
+    ],
+    "features": [
+      "Curved back",
+      "Low profile"
+    ],
+    "description": "Velvet · 3 seats · 224 cm",
+    "image": "/images/vela-sofa.webp",
+    "badge": "New"
+  },
+  {
+    "id": "ridge-loveseat",
+    "name": "Ridge Loveseat",
+    "category": "sofas",
+    "subcategory": "Loveseats",
+    "material": "Corduroy",
+    "price": 26990,
+    "colors": [
+      {
+        "name": "Terracotta",
+        "hex": "#AF5437"
+      }
+    ],
+    "sizes": [
+      "2 seats · 164 cm"
+    ],
+    "features": [
+      "Wide arms",
+      "Removable cushions"
+    ],
+    "description": "Corduroy · 2 seats · 164 cm",
+    "image": "/images/ridge-loveseat.webp",
+    "badge": "Sale",
+    "originalPrice": 31990
+  },
+  {
+    "id": "loma-sectional",
+    "name": "Loma Corner Sectional",
+    "category": "sofas",
+    "subcategory": "Sectionals",
+    "material": "Fabric",
+    "price": 62990,
+    "colors": [
+      {
+        "name": "Olive",
+        "hex": "#71764D"
+      }
+    ],
+    "sizes": [
+      "4 seats · 282 cm"
+    ],
+    "features": [
+      "Modular",
+      "Right chaise"
+    ],
+    "description": "Fabric · 4 seats · 282 cm",
+    "image": "/images/loma-sectional.webp",
+    "badge": "New"
+  },
+  {
+    "id": "regent-sofa",
+    "name": "Regent Chesterfield Sofa",
+    "category": "sofas",
+    "subcategory": "Three-seaters",
+    "material": "Leather",
+    "price": 74990,
+    "colors": [
+      {
+        "name": "Cognac",
+        "hex": "#A36039"
+      }
+    ],
+    "sizes": [
+      "3 seats · 218 cm"
+    ],
+    "features": [
+      "Rolled arms",
+      "Button tufting"
+    ],
+    "description": "Leather · 3 seats · 218 cm",
+    "image": "/images/regent-sofa.webp",
+    "badge": "Limited"
+  },
+  {
+    "id": "pearl-chaise",
+    "name": "Pearl Chaise Lounge",
+    "category": "sofas",
+    "subcategory": "Chaise lounges",
+    "material": "Bouclé",
+    "price": 32490,
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#E8DFCB"
+      }
+    ],
+    "sizes": [
+      "172 cm long"
+    ],
+    "features": [
+      "Curved back",
+      "Low profile"
+    ],
+    "description": "Bouclé · 172 cm long",
+    "image": "/images/pearl-chaise.webp"
+  },
+  {
+    "id": "plisse-ottoman",
+    "name": "Plissé Ottoman",
+    "category": "sofas",
+    "subcategory": "Ottomans",
+    "material": "Velvet",
+    "price": 9490,
+    "colors": [
+      {
+        "name": "Burgundy",
+        "hex": "#75333B"
+      }
+    ],
+    "sizes": [
+      "76 cm diameter"
+    ],
+    "features": [
+      "Pleated sides",
+      "Padded top"
+    ],
+    "description": "Velvet · 76 cm diameter",
+    "image": "/images/plisse-ottoman.webp",
+    "badge": "Sale",
+    "originalPrice": 11490
+  },
+  {
+    "id": "yoke-dining",
+    "name": "Yoke Dining Chair",
+    "category": "chairs",
+    "subcategory": "Dining chairs",
+    "material": "Ash",
+    "price": 8990,
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#282729"
+      }
+    ],
+    "sizes": [
+      "45 cm seat height"
+    ],
+    "features": [
+      "Woven seat",
+      "Curved back"
+    ],
+    "description": "Ash · 45 cm seat height",
+    "image": "/images/yoke-dining.webp",
+    "badge": "New"
+  },
+  {
+    "id": "puff-chair",
+    "name": "Puff Accent Chair",
+    "category": "chairs",
+    "subcategory": "Accent chairs",
+    "material": "Bouclé",
+    "price": 17990,
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#E8DFCB"
+      }
+    ],
+    "sizes": [
+      "84 cm wide"
+    ],
+    "features": [
+      "Curved back",
+      "Padded seat"
+    ],
+    "description": "Bouclé · 84 cm wide",
+    "image": "/images/puff-chair.webp"
+  },
+  {
+    "id": "petal-lounge",
+    "name": "Petal Lounge Chair",
+    "category": "chairs",
+    "subcategory": "Lounge chairs",
+    "material": "Velvet",
+    "price": 22490,
+    "colors": [
+      {
+        "name": "Burgundy",
+        "hex": "#75333B"
+      }
+    ],
+    "sizes": [
+      "88 cm wide"
+    ],
+    "features": [
+      "High back",
+      "Channel stitching"
+    ],
+    "description": "Velvet · 88 cm wide",
+    "image": "/images/petal-lounge.webp",
+    "badge": "Limited"
+  },
+  {
+    "id": "reed-stool",
+    "name": "Reed Bar Stool",
+    "category": "chairs",
+    "subcategory": "Bar stools",
+    "material": "Oak",
+    "price": 8490,
+    "colors": [
+      {
+        "name": "Oak",
+        "hex": "#C6A476"
+      }
+    ],
+    "sizes": [
+      "68 cm seat height"
+    ],
+    "features": [
+      "Woven seat",
+      "Footrest"
+    ],
+    "description": "Oak · 68 cm seat height",
+    "image": "/images/reed-stool.webp",
+    "badge": "Sale",
+    "originalPrice": 9990
+  },
+  {
+    "id": "studio-desk",
+    "name": "Studio Desk Chair",
+    "category": "chairs",
+    "subcategory": "Desk chairs",
+    "material": "Fabric",
+    "price": 13990,
+    "colors": [
+      {
+        "name": "Navy",
+        "hex": "#314564"
+      }
+    ],
+    "sizes": [
+      "44–54 cm seat height"
+    ],
+    "features": [
+      "Swivel base",
+      "Adjustable height"
+    ],
+    "description": "Fabric · 44–54 cm seat height",
+    "image": "/images/studio-desk.webp",
+    "badge": "New"
+  },
+  {
+    "id": "saddle-chair",
+    "name": "Saddle Sling Chair",
+    "category": "chairs",
+    "subcategory": "Lounge chairs",
+    "material": "Leather",
+    "price": 25490,
+    "colors": [
+      {
+        "name": "Walnut",
+        "hex": "#694632"
+      }
+    ],
+    "sizes": [
+      "78 cm wide"
+    ],
+    "features": [
+      "Low profile",
+      "Solid wood"
+    ],
+    "description": "Leather · 78 cm wide",
+    "image": "/images/saddle-chair.webp"
+  },
+  {
+    "id": "brio-chair",
+    "name": "Brio Swivel Chair",
+    "category": "chairs",
+    "subcategory": "Accent chairs",
+    "material": "Bouclé",
+    "price": 18990,
+    "colors": [
+      {
+        "name": "Terracotta",
+        "hex": "#AF5437"
+      }
+    ],
+    "sizes": [
+      "86 cm wide"
+    ],
+    "features": [
+      "Swivel base",
+      "Curved back"
+    ],
+    "description": "Bouclé · 86 cm wide",
+    "image": "/images/brio-chair.webp"
+  },
+  {
+    "id": "felce-dining",
+    "name": "Felce Dining Chair",
+    "category": "chairs",
+    "subcategory": "Dining chairs",
+    "material": "Velvet",
+    "price": 7990,
+    "colors": [
+      {
+        "name": "Emerald",
+        "hex": "#27604B"
+      }
+    ],
+    "sizes": [
+      "46 cm seat height"
+    ],
+    "features": [
+      "Padded seat",
+      "Curved back"
+    ],
+    "description": "Velvet · 46 cm seat height",
+    "image": "/images/felce-dining.webp",
+    "badge": "New"
+  },
+  {
+    "id": "porto-dining",
+    "name": "Porto Oval Dining Table",
+    "category": "tables",
+    "subcategory": "Dining tables",
+    "material": "Walnut",
+    "price": 46990,
+    "colors": [
+      {
+        "name": "Walnut",
+        "hex": "#694632"
+      }
+    ],
+    "sizes": [
+      "6 seats · 190 × 95 cm"
+    ],
+    "features": [
+      "Fluted base",
+      "Seats six"
+    ],
+    "description": "Walnut · 6 seats · 190 × 95 cm",
+    "image": "/images/porto-dining.webp",
+    "badge": "New"
+  },
+  {
+    "id": "pietra-coffee",
+    "name": "Pietra Coffee Table",
+    "category": "tables",
+    "subcategory": "Coffee tables",
+    "material": "Travertine",
+    "price": 29990,
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#E8DFCB"
+      }
+    ],
+    "sizes": [
+      "110 × 60 cm"
+    ],
+    "features": [
+      "Low profile",
+      "Rounded corners"
+    ],
+    "description": "Travertine · 110 × 60 cm",
+    "image": "/images/pietra-coffee.webp",
+    "badge": "Sale",
+    "originalPrice": 34990
+  },
+  {
+    "id": "clay-side",
+    "name": "Clessidra Side Table",
+    "category": "tables",
+    "subcategory": "Side tables",
+    "material": "Ceramic",
+    "price": 7990,
+    "colors": [
+      {
+        "name": "Terracotta",
+        "hex": "#AF5437"
+      }
+    ],
+    "sizes": [
+      "36 cm diameter"
+    ],
+    "features": [
+      "Round top",
+      "Glazed finish"
+    ],
+    "description": "Ceramic · 36 cm diameter",
+    "image": "/images/clay-side.webp",
+    "badge": "Limited"
+  },
+  {
+    "id": "arch-console",
+    "name": "Arch Console Table",
+    "category": "tables",
+    "subcategory": "Console tables",
+    "material": "Ash",
+    "price": 17990,
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#282729"
+      }
+    ],
+    "sizes": [
+      "130 × 35 cm"
+    ],
+    "features": [
+      "Rounded corners",
+      "Waterfall edges"
+    ],
+    "description": "Ash · 130 × 35 cm",
+    "image": "/images/arch-console.webp"
+  },
+  {
+    "id": "riva-sideboard",
+    "name": "Riva Tambour Sideboard",
+    "category": "storage",
+    "subcategory": "Sideboards",
+    "material": "Oak",
+    "price": 35990,
+    "colors": [
+      {
+        "name": "Oak",
+        "hex": "#C6A476"
+      }
+    ],
+    "sizes": [
+      "165 × 44 × 76 cm"
+    ],
+    "features": [
+      "Sliding doors",
+      "Fluted front"
+    ],
+    "description": "Oak · 165 × 44 × 76 cm",
+    "image": "/images/riva-sideboard.webp",
+    "badge": "New"
+  },
+  {
+    "id": "fern-wardrobe",
+    "name": "Fern Wardrobe",
+    "category": "storage",
+    "subcategory": "Wardrobes",
+    "material": "Ash",
+    "price": 42990,
+    "colors": [
+      {
+        "name": "Olive",
+        "hex": "#71764D"
+      }
+    ],
+    "sizes": [
+      "108 × 56 × 198 cm"
+    ],
+    "features": [
+      "Hanging rail",
+      "Brass handles"
+    ],
+    "description": "Ash · 108 × 56 × 198 cm",
+    "image": "/images/fern-wardrobe.webp",
+    "badge": "Sale",
+    "originalPrice": 49990
+  },
+  {
+    "id": "offset-shelves",
+    "name": "Offset Bookcase",
+    "category": "storage",
+    "subcategory": "Bookcases",
+    "material": "Ash",
+    "price": 22990,
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#282729"
+      }
+    ],
+    "sizes": [
+      "124 × 32 × 172 cm"
+    ],
+    "features": [
+      "Open shelving",
+      "Staggered shelves"
+    ],
+    "description": "Ash · 124 × 32 × 172 cm",
+    "image": "/images/offset-shelves.webp"
+  },
+  {
+    "id": "sol-media",
+    "name": "Sol Media Unit",
+    "category": "storage",
+    "subcategory": "Media units",
+    "material": "Oak",
+    "price": 24990,
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#FAFAF7"
+      }
+    ],
+    "sizes": [
+      "156 × 42 × 52 cm"
+    ],
+    "features": [
+      "Built-in storage",
+      "Raised base"
+    ],
+    "description": "Oak · 156 × 42 × 52 cm",
+    "image": "/images/sol-media.webp"
+  },
+  {
+    "id": "notte-king",
+    "name": "Notte Wingback Bed",
+    "category": "beds",
+    "subcategory": "King beds",
+    "material": "Velvet",
+    "price": 58990,
+    "colors": [
+      {
+        "name": "Navy",
+        "hex": "#314564"
+      }
+    ],
+    "sizes": [
+      "King · 183 × 203 cm"
+    ],
+    "features": [
+      "Padded headboard",
+      "Low profile"
+    ],
+    "description": "Velvet · King · 183 × 203 cm",
+    "image": "/images/notte-king.webp",
+    "badge": "New"
+  },
+  {
+    "id": "slat-bed",
+    "name": "Palma Platform Bed",
+    "category": "beds",
+    "subcategory": "Platform beds",
+    "material": "Walnut",
+    "price": 36990,
+    "colors": [
+      {
+        "name": "Walnut",
+        "hex": "#694632"
+      }
+    ],
+    "sizes": [
+      "Queen · 152 × 203 cm"
+    ],
+    "features": [
+      "Solid wood",
+      "Slatted headboard"
+    ],
+    "description": "Walnut · Queen · 152 × 203 cm",
+    "image": "/images/slat-bed.webp"
+  },
+  {
+    "id": "sienna-storage",
+    "name": "Sienna Drawer Bed",
+    "category": "beds",
+    "subcategory": "Storage beds",
+    "material": "Fabric",
+    "price": 43990,
+    "colors": [
+      {
+        "name": "Terracotta",
+        "hex": "#AF5437"
+      }
+    ],
+    "sizes": [
+      "Queen · 152 × 203 cm"
+    ],
+    "features": [
+      "Built-in storage",
+      "Padded headboard"
+    ],
+    "description": "Fabric · Queen · 152 × 203 cm",
+    "image": "/images/sienna-storage.webp",
+    "badge": "Sale",
+    "originalPrice": 49990
+  },
+  {
+    "id": "alto-canopy",
+    "name": "Alto Canopy Bed",
+    "category": "beds",
+    "subcategory": "Canopy beds",
+    "material": "Oak",
+    "price": 48990,
+    "colors": [
+      {
+        "name": "Oak",
+        "hex": "#C6A476"
+      }
+    ],
+    "sizes": [
+      "Queen · 152 × 203 cm"
+    ],
+    "features": [
+      "Four-poster frame",
+      "Solid wood"
+    ],
+    "description": "Oak · Queen · 152 × 203 cm",
+    "image": "/images/alto-canopy.webp",
+    "badge": "Limited"
+  },
+  {
+    "id": "isola-daybed",
+    "name": "Isola Round Daybed",
+    "category": "beds",
+    "subcategory": "Daybeds",
+    "material": "Rattan",
+    "price": 29990,
+    "colors": [
+      {
+        "name": "Sand",
+        "hex": "#CDBBA5"
+      }
+    ],
+    "sizes": [
+      "152 cm diameter"
+    ],
+    "features": [
+      "Removable cushions",
+      "Curved back"
+    ],
+    "description": "Rattan · 152 cm diameter",
+    "image": "/images/isola-daybed.webp",
+    "badge": "New"
+  },
+  {
+    "id": "menta-bistro",
+    "name": "Menta Bistro Set",
+    "category": "outdoor",
+    "subcategory": "Dining sets",
+    "material": "Steel",
+    "price": 11990,
+    "colors": [
+      {
+        "name": "Sage",
+        "hex": "#91A087"
+      }
+    ],
+    "sizes": [
+      "2 seats · 65 cm table"
+    ],
+    "features": [
+      "Foldable",
+      "Round top"
+    ],
+    "description": "Steel · 2 seats · 65 cm table",
+    "image": "/images/menta-bistro.webp",
+    "badge": "New"
+  },
+  {
+    "id": "lido-lounger",
+    "name": "Lido Sun Lounger",
+    "category": "outdoor",
+    "subcategory": "Sun loungers",
+    "material": "Teak",
+    "price": 21990,
+    "colors": [
+      {
+        "name": "Teak",
+        "hex": "#AE784E"
+      }
+    ],
+    "sizes": [
+      "198 × 70 cm"
+    ],
+    "features": [
+      "Adjustable back",
+      "Solid wood"
+    ],
+    "description": "Teak · 198 × 70 cm",
+    "image": "/images/lido-lounger.webp"
+  },
+  {
+    "id": "nera-sofa",
+    "name": "Nera Rope Sofa",
+    "category": "outdoor",
+    "subcategory": "Outdoor sofas",
+    "material": "Woven rope",
+    "price": 34990,
+    "colors": [
+      {
+        "name": "Charcoal",
+        "hex": "#454545"
+      }
+    ],
+    "sizes": [
+      "2 seats · 165 cm"
+    ],
+    "features": [
+      "Removable cushions",
+      "Curved back"
+    ],
+    "description": "Woven rope · 2 seats · 165 cm",
+    "image": "/images/nera-sofa.webp",
+    "badge": "Sale",
+    "originalPrice": 39990
+  },
+  {
+    "id": "dalia-set",
+    "name": "Dalia Terrace Set",
+    "category": "outdoor",
+    "subcategory": "Lounge sets",
+    "material": "Rattan",
+    "price": 37990,
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#E8DFCB"
+      }
+    ],
+    "sizes": [
+      "3 pieces"
+    ],
+    "features": [
+      "Removable cushions",
+      "Round top"
+    ],
+    "description": "Rattan · 3 pieces",
+    "image": "/images/dalia-set.webp"
+  },
+  {
+    "id": "costa-dining",
+    "name": "Costa Terrace Dining Set",
+    "category": "outdoor",
+    "subcategory": "Dining sets",
+    "material": "Teak",
+    "price": 52990,
+    "colors": [
+      {
+        "name": "Teak",
+        "hex": "#AE784E"
+      }
+    ],
+    "sizes": [
+      "4 seats · 150 × 84 cm"
+    ],
+    "features": [
+      "Solid wood",
+      "Woven seat"
+    ],
+    "description": "Teak · 4 seats · 150 × 84 cm",
+    "image": "/images/costa-dining.webp"
   }
 ]
