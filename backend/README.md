@@ -49,3 +49,27 @@ four retired accessory samples. Other IDs, accounts, and past orders are preserv
 Prices are in rupees. Each product has a display subcategory, material, colors,
 size, and an array of filterable features. Put the photographed finish first
 in `colors`. The storefront uses that swatch for filtering and sorting.
+
+## Forma Vision
+
+With no API key, the storefront offers a fixed Cloud Sofa example and local
+photo viewing. To enable generation, set `OPENAI_API_KEY` in the backend
+environment (Render Environment or local backend/.env) and restart the API.
+Use a billed OpenAI project with image access. Keep the key out of Vite and Git.
+`OPENAI_IMAGE_MODEL` defaults to `gpt-image-2`. The backend sends the room
+and catalogue reference to the [OpenAI Images edit endpoint](https://developers.openai.com/api/docs/guides/image-generation/).
+When deployed separately, set APP_ORIGIN to the storefront origin that hosts
+the product images. The local monorepo uses frontend/public directly.
+
+The client downsizes a photo before sending it when the shopper selects
+Generate preview. POST /api/vision accepts a productId and JPEG data URL.
+The server decodes and re-encodes the photo in memory, starts an asynchronous
+edit and returns a job ID. The original upload is never written to MongoDB.
+GET /api/vision/:id only returns results to the originating session. MongoDB
+expires jobs including the result after 15 minutes, with asynchronous TTL
+cleanup. Provider data handling is separate. Reloading clears the tab's
+comparison history. A server restart can interrupt generation.
+
+Default limits are five preview requests per account (including a guest
+account) and 50 per server process per hour. Limits are in memory and reset
+on restart. Review these limits and API spending before public rollout.

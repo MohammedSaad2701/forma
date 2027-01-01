@@ -15,6 +15,7 @@ const navLinks = Object.entries(collections).map(([id, label]) => ({
   label: id === "new" ? "New" : id === "all" ? "All" : label,
   highlight: id === "sale",
 }))
+navLinks.push({ href: "/vision", label: "Vision ✧", highlight: false })
 
 export function Navigation() {
   const { pathname } = useLocation()
@@ -70,7 +71,7 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-8">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 whitespace-nowrap">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -214,7 +215,7 @@ export function Navigation() {
       <div
         className={cn(
           "lg:hidden absolute top-full left-0 right-0 bg-cream/95 backdrop-blur-xl border-b border-charcoal/10 transition-all duration-300 overflow-hidden",
-          isMenuOpen ? "max-h-[80vh] opacity-100" : "max-h-0 opacity-0"
+          isMenuOpen ? "max-h-[80vh] overflow-y-auto opacity-100" : "max-h-0 invisible opacity-0"
         )}
       >
         <nav className="flex flex-col p-6 gap-1">

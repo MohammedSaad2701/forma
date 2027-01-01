@@ -15,6 +15,7 @@ export async function openDatabase(uri = process.env.MONGODB_URI || defaultUri, 
     const products = db.collection('products')
     const subscribers = db.collection('subscribers')
     const orders = db.collection('orders')
+    await db.collection('vision').createIndex({ expires: 1 }, { expireAfterSeconds: 0 })
     await accounts.createIndex({ email: 1 }, { unique: true, sparse: true })
     await accounts.createIndex({ 'sessions.digest': 1 }, { sparse: true })
     await accounts.createIndex({ guestExpires: 1 }, { expireAfterSeconds: 0 })

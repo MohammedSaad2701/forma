@@ -1,7 +1,7 @@
 import { useStore } from "@/lib/store"
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { ChevronDown, ChevronUp, Plus, Check, SlidersHorizontal, X, ArrowLeft, Heart } from "lucide-react"
+import { ChevronDown, ChevronUp, Plus, Check, SlidersHorizontal, X, ArrowLeft, Heart, Camera } from "lucide-react"
 import { collections, type Collection, type ColorOption, type Product } from "@/lib/products-data"
 import { useCart } from "@/lib/cart-context"
 import { useFavorites } from "@/lib/favorites-context"
@@ -84,6 +84,11 @@ function ProductCard({ product, eager }: { product: Product; eager: boolean }) {
           </span>
         )}
 
+        <Link to={`/vision?product=${encodeURIComponent(product.id)}`} title="View in my room"
+          aria-label={`View ${product.name} in my room`}
+          className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-cream/95 text-charcoal p-3 text-xs hover:bg-white">
+          <Camera className="size-4" /><span className="hidden 2xl:inline">View in my room</span>
+        </Link>
         {/* Add to Cart Button */}
         <button
           aria-label={`Add ${product.name} to cart`}

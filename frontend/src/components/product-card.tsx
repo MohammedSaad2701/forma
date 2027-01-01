@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/lib/cart-context"
-import { Plus, Check } from "lucide-react"
+import { Plus, Check, Camera } from "lucide-react"
+import { Link } from "react-router-dom"
 
 interface ProductCardProps {
   id: string
@@ -110,15 +111,10 @@ export function ProductCard({
           <p className="font-medium text-cream text-lg whitespace-nowrap">{formatPrice(price)}</p>
         </div>
         
-        {/* Quick add hint */}
-        <div className={cn(
-          "mt-4 pt-4 border-t border-cream/10 transition-all duration-500",
-          isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
-        )}>
-          <p className="text-cream/50 text-xs tracking-wide uppercase">
-            Click + to add to cart
-          </p>
-        </div>
+        <Link to={`/vision?product=${encodeURIComponent(id)}`}
+          className="mt-4 pt-4 border-t border-cream/25 text-sm text-cream flex items-center gap-2 hover:underline underline-offset-4">
+          <Camera className="size-4" /> View in my room
+        </Link>
       </div>
     </div>
   )

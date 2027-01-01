@@ -185,3 +185,61 @@ test('sample catalog has usable filters and matching storefront assets', async (
     }
   }
 })
+
+test('Vision validates uploads, sends two references and isolates expiring previews', async t => {
+  const { readFileSync } = await import('node:fs')
+  const db = await openDatabase('mongodb://127.0.0.1:27017/forma_test_' + randomUUID())
+  const server = createApp(db, { key: 'mock-key' }).listen(0, '127.0.0.1')
+  t.after(async () => {
+    server.close()
+    await db.db.dropDatabase()
+    await db.client.close()
+  })
+  await once(server, 'listening')
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/'
+  const send = globalThis.fetch
+  const fixture = readFileSync(new URL('../frontend/public/images/hero-living-room.jpg', import.meta.url))
+  const photo = 'data:image/jpeg;base64,' + fixture.toString('base64')
+  const payload = { productId: 'vela-sofa', photo }
+  let providerRequest
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    providerRequest = { url, ...options }
+    return Response.json({ data: [{ b64_json: fixture.toString('base64') }] })
+  })
+  const session = async () => {
+    const response = await send(base + 'store')
+    assert.equal((await response.json()).visionEnabled, true)
+    return response.headers.get('set-cookie').split(';')[0]
+  }
+  const cookie = await session()
+  const post = (body, token = cookie) => send(base + 'vision', {
+    method: 'POST', headers: { cookie: token, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  assert.equal((await post(payload, '')).status, 401)
+  assert.equal((await post({ ...payload, photo: 'data:image/jpeg;base64,invalid' })).status, 400)
+  assert.equal((await post({ ...payload, productId: 'unknown' })).status, 400)
+  assert.equal(providerRequest, undefined)
+  const response = await post(payload)
+  assert.equal(response.status, 202)
+  const { id } = await response.json()
+  const get = (token = cookie) => send(base + 'vision/' + id, { headers: { cookie: token } })
+  assert.equal((await get(await session())).status, 404)
+  let result
+  for (let i = 0; i < 100; i++) {
+    result = await (await get()).json()
+    if (result.status !== 'pending') break
+    await new Promise(resolve => setTimeout(resolve, 30))
+  }
+  assert.equal(result.status, 'ready')
+  assert.match(result.image, /^data:image\/jpeg;base64,/)
+  assert.equal(providerRequest.url, 'https://api.openai.com/v1/images/edits')
+  assert.equal(providerRequest.headers.Authorization, 'Bearer mock-key')
+  assert.match(providerRequest.body.get('prompt'), /Vela Curve Sofa/)
+  assert.deepEqual(providerRequest.body.getAll('image[]').map(file => file.name), ['room.jpg', 'product.jpg'])
+  const jobs = db.db.collection('vision')
+  const job = await jobs.findOne({ _id: id })
+  assert.equal(job.photo, undefined)
+  assert.ok(job.expires > new Date())
+  await jobs.updateOne({ _id: id }, { $set: { expires: new Date(0) } })
+  assert.equal((await get()).status, 404)
+})

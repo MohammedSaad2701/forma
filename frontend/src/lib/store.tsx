@@ -7,7 +7,7 @@ interface Snapshot {
   favorites: Product[]
 }
 
-type Store = Snapshot & { products: Product[] }
+type Store = Snapshot & { products: Product[]; visionEnabled?: boolean }
 type Action = 'add' | 'quantity' | 'toggle' | 'unfavorite'
 type Edit = { action: Action; id: string; quantity?: number }
 type Context = Store & {

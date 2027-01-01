@@ -19,3 +19,11 @@ Run `npm run build` here to check types and generate `dist`. Vercel uses
 `frontend` as the project root. Its `vercel.json` forwards API requests to
 Render and serves `index.html` for client routes. The Render backend defaults
 to `https://forma-theta-weld.vercel.app` unless `APP_ORIGIN` overrides it.
+
+## Forma Vision
+
+Open /vision for the Cloud Sofa example or /vision?product=vela-sofa for
+a specific product. Camera links on catalogue cards preselect the item.
+The live workflow requires the updated API. Follow the local API proxy
+instructions above and configure only the backend with an OpenAI key.
+With no key, images stay in the browser and the slider uses the example.

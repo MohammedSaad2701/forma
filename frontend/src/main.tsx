@@ -2,7 +2,7 @@ import { StoreProvider } from './lib/store'
 import Orders from './pages/Orders'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
-import { useLayoutEffect } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import '@fontsource-variable/inter/wght.css'
 import '@fontsource-variable/playfair-display/wght.css'
 import '@fontsource-variable/playfair-display/wght-italic.css'
@@ -14,6 +14,8 @@ import { collections, type Collection } from './lib/products-data'
 import Login from './pages/Login'
 import SignUp from './pages/SignUp'
 
+const Vision = lazy(() => import('./pages/Vision'))
+
 function App() {
   const { pathname, hash } = useLocation()
   useLayoutEffect(() => {
@@ -24,6 +26,7 @@ function App() {
   return (
     <Routes>
       <Route element={<StoreLayout />}>
+        <Route path="vision" element={<Suspense fallback={<p className="pt-32 text-center">Loading Vision…</p>}><Vision /></Suspense>} />
         <Route path="orders" element={<Orders />} />
         <Route index element={<Home />} />
         {(Object.keys(collections) as Collection[]).map(category => (

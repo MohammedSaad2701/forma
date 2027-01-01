@@ -1,10 +1,14 @@
 import { ArrowDown } from "lucide-react"
+import { Link } from "react-router-dom"
 import { FeaturedProducts } from "@/components/featured-products"
 import { CollectionsCarousel } from "@/components/collections-carousel"
 import { MaterialShowcase } from "@/components/material-showcase"
 import { NewsletterSection } from "@/components/newsletter-section"
+import { RoomComparison } from "@/components/room-comparison"
+import { useStore } from "@/lib/store"
 
 export default function Home() {
+  const { visionEnabled } = useStore()
   return (
     <>
       <section className="relative isolate flex min-h-dvh items-end bg-charcoal text-cream">
@@ -25,6 +29,22 @@ export default function Home() {
         </div>
       </section>
       <FeaturedProducts />
+      <section className="bg-cream text-charcoal">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[3fr_2fr] items-center gap-10 lg:gap-20 px-6 lg:px-8 py-16 lg:py-24">
+          <RoomComparison />
+          <div>
+            <p className="text-xs tracking-[.28em] uppercase">Forma Vision</p>
+            <h2 className="font-serif text-4xl lg:text-6xl mt-5">Your space, <em>reimagined.</em></h2>
+            <p className="my-6 leading-relaxed text-charcoal/75">
+              Slide to see the Cloud Sofa in this sample room.
+              {visionEnabled && " Try your favourite piece in a photo of your own space."}
+            </p>
+            <Link to="/vision" className="inline-flex items-center gap-3 rounded-full bg-charcoal text-cream px-6 py-3 text-sm">
+              Try Forma Vision <ArrowDown className="size-4 -rotate-90" />
+            </Link>
+          </div>
+        </div>
+      </section>
       <CollectionsCarousel />
       <MaterialShowcase />
       <NewsletterSection />

@@ -5,6 +5,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { catalog, selection, updateSelections } from './database.js'
 import { mountOrders } from './razorpay-order.mjs'
+import { mountVision } from './vision.js'
 
 const derive = promisify(scrypt)
 const lifetime = 14 * 86400000
@@ -17,7 +18,7 @@ async function hash(password, salt) {
   return derive(password, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 })
 }
 
-export function createApp(db) {
+export function createApp(db, visionOptions) {
   const app = express()
   const onRender = process.env.RENDER_EXTERNAL_HOSTNAME === 'forma-ys31.onrender.com'
   const storefront = onRender ? 'https://forma-theta-weld.vercel.app' : undefined
@@ -31,7 +32,7 @@ export function createApp(db) {
     }
     next()
   })
-  app.use(express.json({ limit: '12kb' }), cookieParser())
+  app.use(cookieParser())
   app.use(async (req, res, next) => {
     req.digest = digest(String(req.cookies[cookie] || ''))
     req.account = await db.accounts.findOne({
@@ -39,6 +40,9 @@ export function createApp(db) {
     })
     next()
   })
+
+  const visionEnabled = mountVision(app, db, appOrigin, visionOptions)
+  app.use(express.json({ limit: '12kb' }))
 
   function issue(res) {
     const token = randomBytes(32).toString('hex')
@@ -63,7 +67,7 @@ export function createApp(db) {
       await db.accounts.insertOne(req.account)
     }
     const products = await catalog(db)
-    res.json({ products, ...await snapshot(req.account, products) })
+    res.json({ products, visionEnabled, ...await snapshot(req.account, products) })
   })
 
   const limit = rateLimit({ windowMs: 600000, limit: 20, skipSuccessfulRequests: true,
